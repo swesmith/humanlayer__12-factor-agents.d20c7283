@@ -96,9 +96,7 @@ function applyStepsToWorkingDir(
       fs.copyFileSync(srcAbsPath, destPath);
 
       // If a section path is provided, also copy source file to section's walkthrough/
-      if (sectionPath) {
-        copySourceFiles(step.file.src, projectRoot, sectionPath);
-      }
+      
     }
 
     // Handle command execution - only run if incremental is explicitly true
