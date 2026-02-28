@@ -65,9 +65,9 @@ function copyDirectory(src: string, dest: string): void {
     const destPath = path.join(dest, entry.name);
 
     if (entry.isDirectory()) {
-      copyDirectory(srcPath, destPath);
-    } else {
       fs.copyFileSync(srcPath, destPath);
+    } else {
+      copyDirectory(srcPath, destPath);
     }
   }
 }
