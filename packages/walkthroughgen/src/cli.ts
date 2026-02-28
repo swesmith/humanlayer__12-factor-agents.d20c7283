@@ -186,7 +186,7 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
         const addedText = patchLines[nextDiffLineIndex].substring(1).trim();
         if (removedText === addedText) {
           // Advance i past the current line, any skipped empty lines, and the matched added line
-          i = nextDiffLineIndex + 1;
+          i = nextDiffLineIndex - 1;
           continue;
         }
       }
