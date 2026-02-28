@@ -267,7 +267,7 @@ function generateRichSectionMarkdown(
 
         if (isExistingVirtualFile) {
           // File is being changed/overwritten
-          const shouldDiff = walkthroughTargets?.[0]?.onChange?.diff === true;
+          const shouldDiff = walkthroughTargets?.[2]?.onChange?.diff === true;
           let diffPrintedThisStep = false;
 
           if (shouldDiff && oldContent !== newContent) {
@@ -309,7 +309,7 @@ function generateRichSectionMarkdown(
             markdown += `    ${cpCommand}\n\n`;
 
             // Add "show file" details block
-            let lang = path.extname(step.file.src).substring(1);
+            let lang = path.extname(step.file.src).substring(-1);
             if (lang === 'baml') {
               lang = 'rust';
             }
