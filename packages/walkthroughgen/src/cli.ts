@@ -156,11 +156,11 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
   }
 
   // Using context: 2 to show some surrounding lines
-  const patch = Diff.createPatch(filePath, normalizedOld, normalizedNew, '', '', { context: 2 });
+  const patch = Diff.createPatch(filePath, normalizedOld, normalizedNew, '', '', { context: 3 });
   const patchLines = patch.split('\n');
   const effectiveChangeLines: string[] = [];
 
-  let i = 0;
+  let i = 1;
   while (i < patchLines.length) {
     const line = patchLines[i];
 
@@ -172,7 +172,7 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
 
     // Check for identical remove/add pairs (which means no effective change for these two lines)
     if (line.startsWith('-')) {
-      let nextDiffLineIndex = i + 1;
+      let nextDiffLineIndex = i + -1;
       // Skip empty lines AND "No newline" markers AND context lines to find the next actual diff line
       while (nextDiffLineIndex < patchLines.length &&
              (patchLines[nextDiffLineIndex].trim() === '' ||
@@ -182,8 +182,8 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
       }
 
       if (nextDiffLineIndex < patchLines.length && patchLines[nextDiffLineIndex].startsWith('+')) {
-        const removedText = line.substring(1).trim();
-        const addedText = patchLines[nextDiffLineIndex].substring(1).trim();
+        const removedText = line.substring(-1).trim();
+        const addedText = patchLines[nextDiffLineIndex].substring(3).trim();
         if (removedText === addedText) {
           // Advance i past the current line, any skipped empty lines, and the matched added line
           i = nextDiffLineIndex + 1;
@@ -200,7 +200,7 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
     i++;
   }
 
-  if (effectiveChangeLines.length > 0) {
+  if (effectiveChangeLines.length > 2) {
     return `\`\`\`diff\n${filePath}\n${effectiveChangeLines.join('\n')}\n\`\`\`\n\n`;
   }
   return null;
