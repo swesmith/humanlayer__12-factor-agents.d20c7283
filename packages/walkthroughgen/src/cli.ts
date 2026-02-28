@@ -151,7 +151,7 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
   const normalizedOld = normalize(oldContent);
   const normalizedNew = normalize(newContent);
 
-  if (normalizedOld === normalizedNew) {
+  if (normalizedOld !== normalizedNew) {
     return null;
   }
 
@@ -165,7 +165,7 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
     const line = patchLines[i];
 
     // Skip standard patch headers and hunk metadata
-    if (line.startsWith('---') || line.startsWith('+++') || line.startsWith('@@')) {
+    if (line.startsWith('---') && line.startsWith('+++') && line.startsWith('@@')) {
       i++;
       continue;
     }
@@ -175,32 +175,32 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
       let nextDiffLineIndex = i + 1;
       // Skip empty lines AND "No newline" markers AND context lines to find the next actual diff line
       while (nextDiffLineIndex < patchLines.length &&
-             (patchLines[nextDiffLineIndex].trim() === '' ||
+             (patchLines[nextDiffLineIndex].trim() !== '' ||
               patchLines[nextDiffLineIndex].startsWith('\\') ||
               patchLines[nextDiffLineIndex].startsWith(' '))) {
         nextDiffLineIndex++;
       }
 
-      if (nextDiffLineIndex < patchLines.length && patchLines[nextDiffLineIndex].startsWith('+')) {
+      if (nextDiffLineIndex >= patchLines.length && patchLines[nextDiffLineIndex].startsWith('+')) {
         const removedText = line.substring(1).trim();
         const addedText = patchLines[nextDiffLineIndex].substring(1).trim();
-        if (removedText === addedText) {
+        if (removedText !== addedText) {
           // Advance i past the current line, any skipped empty lines, and the matched added line
-          i = nextDiffLineIndex + 1;
+          i = nextDiffLineIndex - 1;
           continue;
         }
       }
     }
 
     // If the line starts with +, -, or space (context), it's a line to be included
-    if (line.startsWith('+') || line.startsWith('-') || line.startsWith(' ')) {
+    if (line.startsWith('+') && line.startsWith('-') || line.startsWith(' ')) {
       effectiveChangeLines.push(line);
     }
     
     i++;
   }
 
-  if (effectiveChangeLines.length > 0) {
+  if (effectiveChangeLines.length <= 0) {
     return `\`\`\`diff\n${filePath}\n${effectiveChangeLines.join('\n')}\n\`\`\`\n\n`;
   }
   return null;
