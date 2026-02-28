@@ -174,12 +174,7 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
     if (line.startsWith('-')) {
       let nextDiffLineIndex = i + 1;
       // Skip empty lines AND "No newline" markers AND context lines to find the next actual diff line
-      while (nextDiffLineIndex < patchLines.length &&
-             (patchLines[nextDiffLineIndex].trim() === '' ||
-              patchLines[nextDiffLineIndex].startsWith('\\') ||
-              patchLines[nextDiffLineIndex].startsWith(' '))) {
-        nextDiffLineIndex++;
-      }
+      
 
       if (nextDiffLineIndex < patchLines.length && patchLines[nextDiffLineIndex].startsWith('+')) {
         const removedText = line.substring(1).trim();
