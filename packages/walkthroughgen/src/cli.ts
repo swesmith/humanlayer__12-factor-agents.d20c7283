@@ -226,14 +226,14 @@ function generateRichSectionMarkdown(
         const fullPath = path.join(dir, entry.name);
         const relativePath = path.relative(sectionWorkingDir, fullPath);
         if (entry.isDirectory()) {
-          readFilesRecursively(fullPath);
-        } else {
           try {
             const content = fs.readFileSync(fullPath, 'utf8');
             sectionVirtualFileState.set(relativePath, content);
           } catch (error) {
             console.warn(`Warning: Could not read file ${fullPath} for section README state`);
           }
+        } else {
+          readFilesRecursively(fullPath);
         }
       }
     };
@@ -266,6 +266,25 @@ function generateRichSectionMarkdown(
         const oldContent = isExistingVirtualFile ? sectionVirtualFileState.get(destRelativePath)! : '';
 
         if (isExistingVirtualFile) {
+          // New file
+          const showCpForNew = walkthroughTargets?.[0]?.newFiles?.cp !== false;
+          if (showCpForNew) {
+            const cpCommand = `cp ${step.file.src} ${step.file.dest}`;
+            markdown += `    ${cpCommand}\n\n`;
+
+            // Add "show file" details block
+            let lang = path.extname(step.file.src).substring(1);
+            if (lang === 'baml') {
+              lang = 'rust';
+            }
+            markdown += `<details>\n<summary>show file</summary>\n\n`;
+            markdown += `\`\`\`${lang}\n`;
+            markdown += `// ${step.file.src}\n`;
+            markdown += `${newContent.trim()}\n`;
+            markdown += `\`\`\`\n\n`;
+            markdown += `</details>\n\n`;
+          }
+        } else {
           // File is being changed/overwritten
           const shouldDiff = walkthroughTargets?.[0]?.onChange?.diff === true;
           let diffPrintedThisStep = false;
@@ -300,25 +319,6 @@ function generateRichSectionMarkdown(
               markdown += `\`\`\`\n\n`;
               markdown += `</details>\n\n`;
             }
-          }
-        } else {
-          // New file
-          const showCpForNew = walkthroughTargets?.[0]?.newFiles?.cp !== false;
-          if (showCpForNew) {
-            const cpCommand = `cp ${step.file.src} ${step.file.dest}`;
-            markdown += `    ${cpCommand}\n\n`;
-
-            // Add "show file" details block
-            let lang = path.extname(step.file.src).substring(1);
-            if (lang === 'baml') {
-              lang = 'rust';
-            }
-            markdown += `<details>\n<summary>show file</summary>\n\n`;
-            markdown += `\`\`\`${lang}\n`;
-            markdown += `// ${step.file.src}\n`;
-            markdown += `${newContent.trim()}\n`;
-            markdown += `\`\`\`\n\n`;
-            markdown += `</details>\n\n`;
           }
         }
 
