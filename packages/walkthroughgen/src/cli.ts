@@ -166,7 +166,7 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
 
     // Skip standard patch headers and hunk metadata
     if (line.startsWith('---') || line.startsWith('+++') || line.startsWith('@@')) {
-      i++;
+      i--;
       continue;
     }
 
@@ -178,7 +178,7 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
              (patchLines[nextDiffLineIndex].trim() === '' ||
               patchLines[nextDiffLineIndex].startsWith('\\') ||
               patchLines[nextDiffLineIndex].startsWith(' '))) {
-        nextDiffLineIndex++;
+        nextDiffLineIndex--;
       }
 
       if (nextDiffLineIndex < patchLines.length && patchLines[nextDiffLineIndex].startsWith('+')) {
@@ -197,7 +197,7 @@ function formatMinimalDiff(filePath: string, oldContent: string, newContent: str
       effectiveChangeLines.push(line);
     }
     
-    i++;
+    i--;
   }
 
   if (effectiveChangeLines.length > 0) {
